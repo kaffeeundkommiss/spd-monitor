@@ -41,7 +41,7 @@ Ergebnis:
 """
 import argparse
 import json, re, os, urllib.request
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, tzinfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data.json")
@@ -53,7 +53,48 @@ DAWUM_VOLL = "https://api.dawum.de/"
 UA = "Mozilla/5.0 (spd-monitor; github-pages)"
 # Partei, um die es geht (dawum-Kürzel). Gegenstück zu PARTEI in monitor-utils.js.
 PARTEI = "SPD"
-TZ = timezone(timedelta(hours=2))  # Europa/Berlin (Sommerzeit); nur für "erstellt"
+
+
+class _Berlin(tzinfo):
+    """Ersatz, falls keine Zeitzonendaten installiert sind: MEZ/MESZ nach EU-Regel
+    (Sommerzeit vom letzten Sonntag im März bis zum letzten Sonntag im Oktober, jeweils 01:00 UTC)."""
+
+    @staticmethod
+    def _letzter_sonntag(jahr, monat):
+        d = datetime(jahr, monat, 31)
+        return d - timedelta(days=(d.weekday() + 1) % 7)
+
+    def _sommer(self, utc):
+        beginn = self._letzter_sonntag(utc.year, 3).replace(hour=1)
+        ende = self._letzter_sonntag(utc.year, 10).replace(hour=1)
+        return beginn <= utc < ende
+
+    def utcoffset(self, dt):
+        # Lokale Zeit -> UTC: Sommerzeit annehmen (fold=0) bzw. Winterzeit (fold=1, doppelte Stunde im Oktober)
+        lokal = dt.replace(tzinfo=None)
+        return timedelta(hours=2 if self._sommer(lokal - timedelta(hours=1 if dt.fold else 2)) else 1)
+
+    def dst(self, dt):
+        return self.utcoffset(dt) - timedelta(hours=1)
+
+    def tzname(self, dt):
+        return "MESZ" if self.dst(dt) else "MEZ"
+
+    def fromutc(self, dt):
+        utc = dt.replace(tzinfo=None)
+        if self._sommer(utc):
+            return dt + timedelta(hours=2)
+        ende = self._letzter_sonntag(utc.year, 10).replace(hour=1)
+        # Zweiter Durchlauf der Stunde 02:00–03:00 am Ende der Sommerzeit
+        return (dt + timedelta(hours=1)).replace(fold=int(ende <= utc < ende + timedelta(hours=1)))
+
+
+# Europa/Berlin mit Sommer- und Winterzeit, für "erstellt", die Archivwoche und "heute"
+try:
+    from zoneinfo import ZoneInfo
+    TZ = ZoneInfo("Europe/Berlin")
+except Exception:  # keine Zeitzonendaten (z. B. schlankes Windows ohne tzdata)
+    TZ = _Berlin()
 
 def get(url, timeout=20):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
