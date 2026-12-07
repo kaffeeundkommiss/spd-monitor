@@ -1,5 +1,5 @@
 {
-  "erstellt": "2026-11-30T09:19+02:00",
+  "erstellt": "2026-12-07T08:18+01:00",
   "partei": "SPD",
   "ebenen": [
     {
@@ -24,16 +24,31 @@
       "wahlergebnis": null,
       "wahltrend": {
         "wert": 14.3,
-        "delta": 0.5,
-        "stand": "2026-11-29"
+        "delta": 0.0,
+        "stand": "2026-12-05"
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
           {
             "institut": "INSA",
-            "datum": "2026-11-29",
+            "datum": "2026-12-05",
             "wert": 15.0
+          },
+          {
+            "institut": "Infratest dimap",
+            "datum": "2026-12-03",
+            "wert": 13.0
+          },
+          {
+            "institut": "pollytix",
+            "datum": "2026-12-03",
+            "wert": 16.0
+          },
+          {
+            "institut": "Forsa",
+            "datum": "2026-12-01",
+            "wert": 13.0
           },
           {
             "institut": "Allensbach",
@@ -44,11 +59,6 @@
             "institut": "Forschungsgruppe Wahlen",
             "datum": "2026-11-27",
             "wert": 14.0
-          },
-          {
-            "institut": "Forsa",
-            "datum": "2026-11-24",
-            "wert": 13.0
           },
           {
             "institut": "Verian (Emnid)",
@@ -66,16 +76,6 @@
             "wert": 14.0
           },
           {
-            "institut": "Infratest dimap",
-            "datum": "2026-11-05",
-            "wert": 13.0
-          },
-          {
-            "institut": "pollytix",
-            "datum": "2026-10-20",
-            "wert": 15.0
-          },
-          {
             "institut": "GMS",
             "datum": "2026-10-19",
             "wert": 12.0
@@ -83,34 +83,9 @@
         ]
       },
       "verlauf": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "tage": 90,
         "rows": [
-          {
-            "institut": "Forsa",
-            "datum": "2026-09-01",
-            "wert": 12.0
-          },
-          {
-            "institut": "INSA",
-            "datum": "2026-09-01",
-            "wert": 12.0
-          },
-          {
-            "institut": "Ipsos",
-            "datum": "2026-09-02",
-            "wert": 12.0
-          },
-          {
-            "institut": "Infratest dimap",
-            "datum": "2026-09-03",
-            "wert": 13.0
-          },
-          {
-            "institut": "INSA",
-            "datum": "2026-09-05",
-            "wert": 13.0
-          },
           {
             "institut": "Forsa",
             "datum": "2026-09-08",
@@ -405,6 +380,31 @@
             "institut": "INSA",
             "datum": "2026-11-29",
             "wert": 15.0
+          },
+          {
+            "institut": "Forsa",
+            "datum": "2026-12-01",
+            "wert": 13.0
+          },
+          {
+            "institut": "INSA",
+            "datum": "2026-12-01",
+            "wert": 14.5
+          },
+          {
+            "institut": "Infratest dimap",
+            "datum": "2026-12-03",
+            "wert": 13.0
+          },
+          {
+            "institut": "pollytix",
+            "datum": "2026-12-03",
+            "wert": 16.0
+          },
+          {
+            "institut": "INSA",
+            "datum": "2026-12-05",
+            "wert": 15.0
           }
         ]
       }
@@ -614,7 +614,7 @@
         "stand": null
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
           {
             "institut": "Infratest dimap",
@@ -649,8 +649,13 @@
         "stand": null
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
+          {
+            "institut": "Infratest dimap",
+            "datum": "2026-12-03",
+            "wert": 13.0
+          },
           {
             "institut": "INSA",
             "datum": "2026-07-14",
@@ -684,7 +689,7 @@
         "stand": null
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
           {
             "institut": "Infratest dimap",
@@ -729,7 +734,7 @@
         "stand": null
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
           {
             "institut": "INSA",
@@ -764,7 +769,7 @@
         "stand": null
       },
       "umfragen": {
-        "stand": "2026-11-29T11:47:47+01:00",
+        "stand": "2026-12-06T16:43:47+01:00",
         "rows": [
           {
             "institut": "Infratest dimap",
