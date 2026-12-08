@@ -7,6 +7,8 @@
      ein Blogpost auch später dieselben Zahlen zeigt.
    - „Als Bild": rendert die Karte als PNG (doppelte Auflösung) und hängt eine Fußzeile
      mit Quelle, Stand und Adresse an, damit ein Screenshot nicht ohne Beleg kursiert.
+     Am Rechner wird das PNG heruntergeladen. Auf Handy und Tablet öffnet sich eine
+     Vorschau mit „Teilen“ (Fotos, Apps) und „Herunterladen“.
      Die Bibliothek dafür (vendor/html-to-image) wird erst beim ersten Klick geladen.
 
    Quelle und Stand liest die Fußzeile aus data-quelle / data-stand des Elements,
@@ -66,6 +68,84 @@
     return "spd-monitor-" + el.id + "-" + d + ".png";
   }
 
+  // Safari (auch jeder Browser auf dem iPhone) zeichnet beim ersten Durchlauf von
+  // html-to-image Schriften und Bilder oft nicht mit. Ein zweiter Durchlauf behebt das.
+  const SAFARI = typeof navigator !== "undefined" &&
+    /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+
+  async function rendern(el) {
+    const h2i = await ladeH2I();
+    const transparent = (c) => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
+    let bg = getComputedStyle(el).backgroundColor;
+    if (transparent(bg)) bg = getComputedStyle(document.body).backgroundColor;
+    const o = {
+      pixelRatio: 2,
+      backgroundColor: transparent(bg) ? "#ffffff" : bg,
+      // Die Knöpfe selbst gehören nicht ins Bild.
+      filter: (n) => !(n.classList && n.classList.contains("teilen-leiste")),
+    };
+    if (SAFARI) await h2i.toBlob(el, o);
+    return h2i.toBlob(el, o);
+  }
+
+  function herunterladen(url, name) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  /* Vorschau für Handy und Tablet. Dort landet ein Download nicht in Fotos oder in der
+     Zwischenablage (iPhone: höchstens unter Dateien > Downloads). Die Vorschau zeigt das
+     Bild deshalb an: gedrückt halten sichert oder kopiert es, „Teilen“ öffnet das
+     Teilen-Menü des Systems. Der Knopf braucht einen eigenen Tipp, weil Browser das
+     Teilen-Menü nur direkt nach einer Berührung öffnen, nicht nach dem Rendern. */
+  function vorschau(blob, name, titel, ausloeser) {
+    const url = URL.createObjectURL(blob);
+    const datei = typeof File === "function" ? new File([blob], name, { type: "image/png" }) : null;
+    const teilbar = !!(datei && navigator.share && navigator.canShare && navigator.canShare({ files: [datei] }));
+
+    const hg = document.createElement("div");
+    hg.className = "teilen-vorschau";
+    hg.innerHTML =
+      '<div class="tv-box" role="dialog" aria-modal="true" aria-labelledby="tv-titel">' +
+      '<p class="tv-titel" id="tv-titel"></p>' +
+      '<img class="tv-bild" alt="">' +
+      '<p class="tv-hinweis">Bild gedrückt halten, um es in Fotos zu sichern oder zu kopieren.</p>' +
+      '<div class="tv-knoepfe"></div></div>';
+    hg.querySelector(".tv-titel").textContent = "Bild: " + titel;
+    const img = hg.querySelector(".tv-bild");
+    img.src = url;
+    img.alt = "Bild von „" + titel + "“ mit Quelle und Stand";
+    const leiste = hg.querySelector(".tv-knoepfe");
+
+    function schliessen() {
+      hg.remove();
+      document.removeEventListener("keydown", taste);
+      URL.revokeObjectURL(url);
+      if (ausloeser) ausloeser.focus();
+    }
+    function taste(e) { if (e.key === "Escape") schliessen(); }
+
+    if (teilbar) {
+      leiste.append(knopf("Teilen", "Bild teilen oder in Fotos sichern", async function () {
+        try { await navigator.share({ files: [datei], title: titel }); }
+        catch (e) { if (!e || e.name !== "AbortError") console.error("Teilen:", e); }
+      }));
+    }
+    leiste.append(
+      knopf("Herunterladen", "Bild als PNG-Datei herunterladen", function () { herunterladen(url, name); }),
+      knopf("Schließen", "Vorschau schließen", schliessen)
+    );
+    leiste.firstChild.classList.add("haupt");
+    hg.addEventListener("click", (e) => { if (e.target === hg) schliessen(); });
+    document.addEventListener("keydown", taste);
+    document.body.appendChild(hg);
+    leiste.firstChild.focus();
+  }
+
   async function exportiereBild(el, knopf) {
     knopf.disabled = true;
     knopf.textContent = "…";
@@ -79,24 +159,10 @@
     fuss.children[1].textContent = link(el.id).replace(/^https?:\/\//, "");
     el.appendChild(fuss);
     el.classList.add("teilen-export");
+    let blob = null;
     try {
-      const h2i = await ladeH2I();
-      const transparent = (c) => !c || c === "transparent" || c === "rgba(0, 0, 0, 0)";
-      let bg = getComputedStyle(el).backgroundColor;
-      if (transparent(bg)) bg = getComputedStyle(document.body).backgroundColor;
-      const url = await h2i.toPng(el, {
-        pixelRatio: 2,
-        backgroundColor: transparent(bg) ? "#ffffff" : bg,
-        // Die Knöpfe selbst gehören nicht ins Bild.
-        filter: (n) => !(n.classList && n.classList.contains("teilen-leiste")),
-      });
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = dateiname(el);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      rueckmeldung(knopf, "Gespeichert");
+      blob = await rendern(el);
+      if (!blob) throw new Error("leeres Bild");
     } catch (e) {
       console.error("Bild-Export:", e);
       rueckmeldung(knopf, "Fehler");
@@ -104,6 +170,17 @@
       fuss.remove();
       el.classList.remove("teilen-export");
       knopf.disabled = false;
+    }
+    if (!blob) return;
+    if (matchMedia("(pointer:coarse)").matches) {
+      knopf.textContent = knopf.dataset.label;
+      vorschau(blob, dateiname(el), el.dataset.teilen, knopf);
+    } else {
+      // Am Rechner wie bisher: direkt als Datei.
+      const url = URL.createObjectURL(blob);
+      herunterladen(url, dateiname(el));
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      rueckmeldung(knopf, "Gespeichert");
     }
   }
 
@@ -147,6 +224,16 @@
     border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
   .teilen-fuss span:first-child{flex:1 1 320px}
   .teilen-fuss span:last-child{font-family:var(--mono,monospace);color:var(--ink)}
+  .teilen-vorschau{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+    padding:16px;background:rgba(0,0,0,.6)}
+  .tv-box{background:var(--paper,#fff);color:var(--ink,#111);border-radius:var(--r,12px);padding:16px;
+    max-width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .tv-titel{margin:0;font:600 15px/1.3 var(--body,sans-serif)}
+  .tv-bild{display:block;max-width:100%;max-height:60vh;object-fit:contain;border:1px solid var(--line);
+    -webkit-touch-callout:default;user-select:auto}
+  .tv-hinweis{margin:0;font-size:13px;color:var(--mute)}
+  .tv-knoepfe{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .tv-knoepfe .haupt{color:var(--ink);border-color:var(--ink)}
   .angesprungen{outline:2px solid #E3000F;outline-offset:4px;border-radius:var(--r,12px);transition:outline-color 1s}`;
 
   function stil() {
