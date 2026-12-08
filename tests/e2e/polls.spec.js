@@ -427,7 +427,7 @@ test.describe("Zeitverlauf Bund", () => {
   test("steht zwischen dem Bund-Hero und den anstehenden Wahlen", async ({ page }) => {
     await mitVerlauf(page);
     const reihenfolge = await page.locator("main > section").evaluateAll((s) => s.map((e) => e.id));
-    expect(reihenfolge).toEqual(["bund-hero", "bund-verlauf", "anstehend", "gelaufen"]);
+    expect(reihenfolge).toEqual(["bund-hero", "bund-verlauf", "anstehend", "gelaufen", "mehr-wahlen"]);
   });
 
   test("zeichnet je einen Punkt pro Einzelumfrage im Fenster", async ({ page }) => {

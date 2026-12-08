@@ -76,6 +76,9 @@ test.describe("Belege und Einordnung", () => {
   });
 
   test("der Hero nennt Quelle, Trend-Datum und die Unschärfe einer Einzelumfrage", async ({ page }) => {
+    // Der Wahltrend der Testdaten gilt nur 21 Tage (wahltrend_max_alter_tage). Ohne feste
+    // Uhr wäre er ab dem 21.11.2026 veraltet und der Hero zeigte den Ø statt des Trends.
+    await page.clock.setFixedTime(new Date(ERSTELLT));
     await laden(page);
     await expect(page.locator("#bund-hero .quelle")).toContainText("Wahltrend vom 31.10.2026");
     await expect(page.locator("#bund-hero .unschaerfe")).toContainText("±1,2 Punkten");
