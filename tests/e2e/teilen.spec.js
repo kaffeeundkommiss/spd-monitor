@@ -125,6 +125,39 @@ test.describe("Permalinks", () => {
   });
 });
 
+test.describe("Bild am Handy", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("Als Bild öffnet eine Vorschau mit dem PNG statt eines Downloads", async ({ page }) => {
+    await laden(page);
+    let download = false;
+    page.on("download", () => { download = true; });
+    await page.locator("#gelaufen .teilen-knopf", { hasText: "Als Bild" }).click();
+    const dlg = page.getByRole("dialog");
+    await expect(dlg).toBeVisible();
+    await expect(dlg).toContainText("Gelaufene Wahlen");
+    const img = dlg.locator("img.tv-bild");
+    await expect(img).toHaveAttribute("src", /^blob:/);
+    expect(await img.evaluate((i) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(390);
+    await expect(dlg.locator(".teilen-knopf", { hasText: "Herunterladen" })).toBeVisible();
+    // Fußzeile und Exportrahmen sind nach dem Rendern wieder weg.
+    await expect(page.locator(".teilen-fuss")).toHaveCount(0);
+    expect(download).toBe(false);
+    await page.keyboard.press("Escape");
+    await expect(dlg).toHaveCount(0);
+  });
+
+  test("Herunterladen in der Vorschau speichert das PNG", async ({ page }) => {
+    await laden(page);
+    await page.locator("#gelaufen .teilen-knopf", { hasText: "Als Bild" }).click();
+    const [dl] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("dialog").locator(".teilen-knopf", { hasText: "Herunterladen" }).click(),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/^spd-monitor-gelaufen-\d{4}-\d{2}-\d{2}\.png$/);
+  });
+});
+
 test.describe("Momentaufnahmen", () => {
   test("„Diesen Stand verlinken“ kopiert den Link auf die Kalenderwoche", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
