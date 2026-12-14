@@ -658,14 +658,16 @@
         el('text', {x: ml - 6, y: Y(v), dy: '0.32em', 'text-anchor': 'end',
           'font-size': 12, fill: 'var(--fv-mute)'}, svg).textContent = v + ' %';
       }
-      const monatsX = [];
+      const monatsX = [], monatsT = [];
       const m = new Date(x0); m.setUTCDate(1); m.setUTCMonth(m.getUTCMonth() + 1);
       for(; +m <= x1; m.setUTCMonth(m.getUTCMonth() + 1)){
         monatsX.push(X(+m));
         el('line', {x1: X(+m), x2: X(+m), y1: mt, y2: H - mb,
           stroke: 'var(--fv-gitter)'}, svg);
-        el('text', {x: X(+m), y: H - 6, 'text-anchor': 'middle', 'font-size': 12,
-          fill: 'var(--fv-mute)'}, svg).textContent =
+        const mt_ = el('text', {x: X(+m), y: H - 6, 'text-anchor': 'middle', 'font-size': 12,
+          fill: 'var(--fv-mute)'}, svg);
+        monatsT.push(mt_);
+        mt_.textContent =
           m.toLocaleDateString('de-DE', {month: 'long', timeZone: 'UTC'})
             .slice(0, schmal ? 3 : 20);
       }
@@ -674,13 +676,18 @@
       // entfernt liegt, hängt vom Kalender ab; ohne Prüfung überlagern sich die
       // beiden auf schmalen Schirmen zu Unlesbarem.
       const platz = schmal ? 38 : 62;
-      const rand = (t, anker, txt) => el('text', {x: X(t), y: H - 6, 'text-anchor': anker,
-        'font-size': 12, fill: 'var(--fv-mute)'}, svg).textContent = txt;
+      // Zusätzlich die tatsächliche Textbreite prüfen: Der feste Abstand reichte bei
+      // 375 px nicht („15.09.“ lag auf „Okt“, Prüfung 14.12.2026).
+      const frei = (a, b) => { if(!b) return true; const p = a.getBBox(), q = b.getBBox();
+        return !p.width || !q.width || p.x + p.width + 4 <= q.x || q.x + q.width + 4 <= p.x; };
+      const rand = (t, anker, txt, nachbar) => { const e = el('text', {x: X(t), y: H - 6, 'text-anchor': anker,
+        'font-size': 12, fill: 'var(--fv-mute)'}, svg); e.textContent = txt;
+        if(!frei(e, nachbar)) e.remove(); };
       if(!monatsX.length || monatsX[0] - X(x0) >= platz)
         rand(x0, 'start', new Date(x0).toLocaleDateString('de-DE',
-          {day: '2-digit', month: '2-digit', timeZone: 'UTC'}));
+          {day: '2-digit', month: '2-digit', timeZone: 'UTC'}), monatsT[0]);
       if(!monatsX.length || X(x1) - monatsX[monatsX.length - 1] >= platz)
-        rand(x1, 'end', 'heute');
+        rand(x1, 'end', 'heute', monatsT[monatsT.length - 1]);
 
       if(ref) el('line', {x1: ml, x2: W - mr, y1: Y(ref.wert), y2: Y(ref.wert), stroke: 'var(--fv-vorwahl)',
         'stroke-width': 1.5, 'stroke-dasharray': '5 4'}, svg);
