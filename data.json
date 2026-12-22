@@ -428,8 +428,8 @@
         "wert": 8.4,
         "jahr": 2021,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahl Sachsen-Anhalt 2026 (mit Vergleich 2021)",
-          "url": "https://wahlrecht.de/news/2026/landtagswahl-sachsen-anhalt-2026.html"
+          "name": "Landeswahlleiterin und Statistisches Landesamt Sachsen-Anhalt: Landtagswahl 2021, Endgültige Ergebnisse, 21.06.2021",
+          "url": "https://wahlergebnisse.sachsen-anhalt.de/wahlen/lt21/and/lt21_endg.pdf"
         }
       },
       "wahlergebnis": {
@@ -464,8 +464,8 @@
         "wert": 39.6,
         "jahr": 2021,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Mecklenburg-Vorpommern",
-          "url": "https://www.wahlrecht.de/ergebnisse/mecklenburg.htm"
+          "name": "Statistisches Amt Mecklenburg-Vorpommern: Wahl zum 8. Landtag am 26.09.2021, Endgültiges Ergebnis (Wahlheft 1/2022)",
+          "url": "https://www.laiv-mv.de/serviceassistent/download?id=1651135"
         }
       },
       "wahlergebnis": {
@@ -500,8 +500,8 @@
         "wert": 18.4,
         "jahr": 2023,
         "quelle": {
-          "name": "wahlrecht.de: Abgeordnetenhauswahl Berlin 2023",
-          "url": "https://www.wahlrecht.de/news/2023/abgeordnetenhauswahl-berlin-2023.html"
+          "name": "Landeswahlleiterin Berlin: Wiederholungswahl 2023, endgültiges und vorläufiges Ergebnis im Vergleich, 27.02.2023",
+          "url": "https://berlin.de/wahlen/pressemitteilungen/2023/2023_02_27-anlage-tabelle-gegenueberstellung_end_vorl.pdf"
         }
       },
       "wahlergebnis": {
@@ -536,8 +536,8 @@
         "wert": 11.0,
         "jahr": 2021,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Baden-Württemberg",
-          "url": "https://www.wahlrecht.de/ergebnisse/baden-wuerttemberg.htm"
+          "name": "Innenministerium Baden-Württemberg (Landeswahlleiterin): Amtliches Endergebnis der Landtagswahl 2021, 01.04.2021",
+          "url": "https://im.baden-wuerttemberg.de/de/service/presse-und-oeffentlichkeitsarbeit/pressemitteilung/pid/amtliches-endergebnis-der-landtagswahl-2021"
         }
       },
       "wahlergebnis": {
@@ -572,8 +572,8 @@
         "wert": 35.7,
         "jahr": 2021,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahl Rheinland-Pfalz 2021",
-          "url": "https://www.wahlrecht.de/news/2021/landtagswahl-rheinland-pfalz-2021.html"
+          "name": "Landeswahlleiter Rheinland-Pfalz: Die Wahl zum 18. Landtag am 14.03.2021, Endgültige Ergebnisse, 26.03.2021",
+          "url": "https://www.wahlen.rlp.de/fileadmin/wahlen.rlp.de/dokumente-wahlen/ltw/PDF/LTW2021_Endgueltig_Teil1_Kreisebene.pdf"
         }
       },
       "wahlergebnis": {
@@ -608,8 +608,8 @@
         "wert": 43.5,
         "jahr": 2022,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Saarland",
-          "url": "https://www.wahlrecht.de/ergebnisse/saarland.htm"
+          "name": "Statistisches Amt Saarland: Landtagswahl am 27.03.2022, Endgültige Ergebnisse (Einzelschrift 140)",
+          "url": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SLAusgabe_derivate_00000811/STALA_WAHL_endg_Ergebnisse_LTW_2022.pdf"
         }
       },
       "wahlergebnis": null,
@@ -643,8 +643,8 @@
         "wert": 16.0,
         "jahr": 2022,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Schleswig-Holstein",
-          "url": "https://www.wahlrecht.de/ergebnisse/schleswig-holstein.htm"
+          "name": "Landeswahlleiter Schleswig-Holstein: Wahlbericht zur Landtagswahl am 08.05.2022, Endgültige Ergebnisse, 20.05.2022",
+          "url": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SHMonografie_derivate_00000036/1226-8-2022-02.pdf"
         }
       },
       "wahlergebnis": null,
@@ -683,8 +683,8 @@
         "wert": 26.7,
         "jahr": 2022,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Nordrhein-Westfalen",
-          "url": "https://www.wahlrecht.de/ergebnisse/nordrhein-westfalen.htm"
+          "name": "Ministerium des Innern NRW (Landeswahlleiterin): Landtagswahl 2022, endgültiges amtliches Wahlergebnis",
+          "url": "https://www.im.nrw/system/files/media/document/file/landtagswahl-2022-endgultige-amtliche-wahlergebnis.pdf"
         }
       },
       "wahlergebnis": null,
@@ -728,8 +728,8 @@
         "wert": 29.8,
         "jahr": 2023,
         "quelle": {
-          "name": "wahlrecht.de: Bürgerschaftswahlen Bremen",
-          "url": "https://www.wahlrecht.de/ergebnisse/bremen.htm"
+          "name": "Landeswahlleiter Bremen: Endgültige Wahlergebnisse Bürgerschaftswahl 2023, 01.06.2023 (Prozent aus Stimmen berechnet)",
+          "url": "https://www.senatspressestelle.bremen.de/sixcms/media.php/13/20230601_Endg%C3%BCltige%20Wahlergebnisse%202023.pdf"
         }
       },
       "wahlergebnis": null,
@@ -763,8 +763,8 @@
         "wert": 33.4,
         "jahr": 2022,
         "quelle": {
-          "name": "wahlrecht.de: Landtagswahlen Niedersachsen",
-          "url": "https://www.wahlrecht.de/ergebnisse/niedersachsen.htm"
+          "name": "Landeswahlleiterin Niedersachsen: Pressemitteilung Nr. 14, endgültiges amtliches Endergebnis, 20.10.2022",
+          "url": "https://landeswahlleiter.niedersachsen.de/download/189142/Pressemitteilung_Nr._14_-_endgueltiges_amtliches_Endergebnis.pdf"
         }
       },
       "wahlergebnis": null,
