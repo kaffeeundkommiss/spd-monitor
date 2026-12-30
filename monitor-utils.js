@@ -236,7 +236,42 @@
     return 1.96 * Math.sqrt(p * (1 - p) / befragte) * 100;
   }
 
-  const api = { fmt, dfmt, esc, PARTEI, extractPartei, sortEbenen, filterByAge, filterTrend, rowsNachWahl, gruppiereEbenen, tageBis, vergleichText, wahlAbgeschlossen, verlaufPunkte, gleitendesMittel, mergeVerlauf, isoWoche, unschaerfe };
+  /* Phase 5.4: Was hat sich seit der vorigen Wochenausgabe geändert? Vergleicht zwei
+     Stände von data.json (aktuell und die vorige Momentaufnahme aus archiv/). Neu ist
+     eine Umfrage, deren Institut, Datum und Wert im vorigen Stand fehlten; Umfragen, die
+     nur aus dem Altersfenster fallen, zählen nicht. Gelaufene Wahlen mit amtlichem
+     Ergebnis vergleicht die Funktion nicht, außer das Ergebnis ist neu. */
+  function seitVorausgabe(neu, alt) {
+    if (!neu || !alt) return null;
+    const altNach = new Map((alt.ebenen || []).map((e) => [e.id, e]));
+    const schluessel = (r) => [r.institut, r.datum, r.wert].join("|");
+    const erg = { vorher: alt.erstellt || null, bund: null, neue: [], ergebnisse: [], unveraendert: [] };
+    for (const e of neu.ebenen || []) {
+      const a = altNach.get(e.id);
+      if (!a) continue;
+      const istErg = e.wahlergebnis && e.wahlergebnis.wert != null;
+      const warErg = a.wahlergebnis && a.wahlergebnis.wert != null;
+      if (istErg && !warErg) { erg.ergebnisse.push({ name: e.name, wert: e.wahlergebnis.wert }); continue; }
+      if (istErg) continue;
+      const alte = new Set(((a.umfragen || {}).rows || []).map(schluessel));
+      const frisch = ((e.umfragen || {}).rows || []).filter((r) => !alte.has(schluessel(r)));
+      let trendNeu = false;
+      if (e.id === "bund") {
+        const t = e.wahltrend || {}, ta = a.wahltrend || {};
+        if (t.wert != null && (t.stand !== ta.stand || t.wert !== ta.wert)) {
+          trendNeu = true;
+          erg.bund = { wert: t.wert, stand: t.stand, wertVorher: ta.wert == null ? null : ta.wert, standVorher: ta.stand || null };
+        }
+      }
+      if (frisch.length) {
+        const neueste = frisch.map((r) => r.datum).sort().pop();
+        erg.neue.push({ name: e.name, anzahl: frisch.length, neueste });
+      } else if (!trendNeu) erg.unveraendert.push(e.name);
+    }
+    return erg;
+  }
+
+  const api = { seitVorausgabe, fmt, dfmt, esc, PARTEI, extractPartei, sortEbenen, filterByAge, filterTrend, rowsNachWahl, gruppiereEbenen, tageBis, vergleichText, wahlAbgeschlossen, verlaufPunkte, gleitendesMittel, mergeVerlauf, isoWoche, unschaerfe };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;

@@ -631,3 +631,41 @@ describe("unschaerfe", () => {
     expect(unschaerfe(4, 0)).toBeNull();
   });
 });
+
+// Phase 5.4: Kasten „Seit der letzten Ausgabe“
+import MU from "../monitor-utils.js";
+describe("seitVorausgabe", () => {
+  const ebene = (id, name, rows, extra = {}) => ({ id, name, wahlergebnis: null, wahltrend: null, umfragen: { rows }, ...extra });
+  const alt = { erstellt: "2026-12-21T08:18+01:00", ebenen: [
+    ebene("bund", "Bundestagswahl", [{ institut: "INSA", datum: "2026-12-15", wert: 14 }], { wahltrend: { wert: 13.8, stand: "2026-12-15" } }),
+    ebene("nrw", "Landtagswahl Nordrhein-Westfalen", [{ institut: "Forsa", datum: "2026-11-15", wert: 15 }]),
+    ebene("bremen", "Bürgerschaftswahl Bremen", [{ institut: "Infratest", datum: "2026-08-19", wert: 30 }]),
+    ebene("be", "Abgeordnetenhauswahl Berlin", [{ institut: "Forsa", datum: "2026-09-10", wert: 12 }]),
+  ] };
+  const neu = { erstellt: "2026-12-28T08:19+01:00", ebenen: [
+    ebene("bund", "Bundestagswahl", [{ institut: "INSA", datum: "2026-12-22", wert: 14 }, { institut: "INSA", datum: "2026-12-15", wert: 14 }], { wahltrend: { wert: 14.0, stand: "2026-12-22" } }),
+    ebene("nrw", "Landtagswahl Nordrhein-Westfalen", [{ institut: "Forsa", datum: "2026-12-20", wert: 16 }, { institut: "Forsa", datum: "2026-11-15", wert: 15 }]),
+    ebene("bremen", "Bürgerschaftswahl Bremen", []),
+    ebene("be", "Abgeordnetenhauswahl Berlin", [], { wahlergebnis: { wert: 13.1, datum: "2026-09-20" } }),
+  ] };
+  it("meldet Wahltrend Bund, neue Umfragen, neues Ergebnis und Unverändertes", () => {
+    const v = MU.seitVorausgabe(neu, alt);
+    expect(v.vorher).toBe("2026-12-21T08:18+01:00");
+    expect(v.bund).toEqual({ wert: 14.0, stand: "2026-12-22", wertVorher: 13.8, standVorher: "2026-12-15" });
+    expect(v.neue).toEqual([
+      { name: "Bundestagswahl", anzahl: 1, neueste: "2026-12-22" },
+      { name: "Landtagswahl Nordrhein-Westfalen", anzahl: 1, neueste: "2026-12-20" }]);
+    expect(v.ergebnisse).toEqual([{ name: "Abgeordnetenhauswahl Berlin", wert: 13.1 }]);
+    // Bremen: die alte Umfrage ist nur aus dem Fenster gefallen -> unverändert, nicht "neu"
+    expect(v.unveraendert).toEqual(["Bürgerschaftswahl Bremen"]);
+  });
+  it("gibt null ohne vorigen Stand", () => {
+    expect(MU.seitVorausgabe(neu, null)).toBeNull();
+  });
+  it("gleicher Stand: alles unverändert", () => {
+    const v = MU.seitVorausgabe(alt, alt);
+    expect(v.bund).toBeNull();
+    expect(v.neue).toEqual([]);
+    expect(v.unveraendert.length).toBe(4);
+  });
+});

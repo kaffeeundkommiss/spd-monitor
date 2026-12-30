@@ -244,7 +244,7 @@
   }
 .einstieg{margin:0 0 -20px;max-width:40em;color:var(--mute);font-size:16px;line-height:1.5}
 </style>
-<link rel="stylesheet" href="bereich.css?v=3">
+<link rel="stylesheet" href="bereich.css?v=4">
 <link rel="stylesheet" href="https://kaffeeundkommiss.github.io/leserfuehrung.css">
 </head>
 <body>
@@ -281,6 +281,8 @@
   <div class="momentaufnahme" id="momentaufnahme" hidden></div>
 
   <p class="einstieg">Der SPD-Monitor zeigt, wie die SPD in Umfragen dasteht: oben der Wahltrend zur Bundestagswahl, darunter der Verlauf, die Umfragen zu anstehenden Wahlen und die Ergebnisse gelaufener Wahlen.</p>
+
+  <section id="seit-letzter" class="karte seit-letzter" aria-labelledby="seit-titel" hidden></section>
 
   <section id="bund-hero" aria-labelledby="bund-titel" data-teilen="Bundestagswahl"></section>
 
@@ -346,7 +348,7 @@
 
 <!-- ?v= bei jeder Änderung an monitor-utils.js hochzählen: sonst kann ein Browser
      die alte Fassung aus dem Cache zur neuen Seite laden (siehe Notbremse unten). -->
-<script src="monitor-utils.js?v=4"></script>
+<script src="monitor-utils.js?v=5"></script>
 <script src="teilen.js?v=3"></script>
 <script>
 (async function(){
@@ -434,7 +436,7 @@
   const KW = isoWoche(data.erstellt);
   document.getElementById('stand').textContent = SNAP
     ? 'Momentaufnahme ' + kwText(SNAP)
-    : 'Aktualisiert ' + (data.erstellt ? dfmt(data.erstellt) : 'unbekannt');
+    : 'Daten · Aktualisiert ' + (data.erstellt ? dfmt(data.erstellt) : 'unbekannt');
   if(SNAP){
     banner.hidden = false;
     banner.innerHTML = 'Momentaufnahme ' + esc(kwText(SNAP)) + ', Datenstand ' + esc(dfmt(data.erstellt))
@@ -450,9 +452,44 @@
       setTimeout(() => { knopf.textContent = 'Diesen Stand verlinken'; }, 1800);
     });
   }
+  // Phase 5.4: Kasten „Seit der letzten Ausgabe“. Vergleich mit der vorigen Momentaufnahme
+  // aus archiv/ (bei ?stand= mit der Woche davor). Fehlt sie, bleibt der Kasten verborgen.
+  function zeigeSeitLetzter(liste){
+    const el = document.getElementById('seit-letzter');
+    const jetzt = SNAP || KW;
+    if(!el || !jetzt) return;
+    const vorige = (liste || []).filter((k) => /^\d{4}-KW\d{2}$/.test(k) && k < jetzt).sort().pop();
+    if(!vorige) return;
+    fetch('archiv/' + vorige + '.json', {cache: 'no-store'}).then((r) => r.ok ? r.json() : null).then((alt) => {
+      const v = MonitorUtils.seitVorausgabe(data, alt);
+      if(!v) return;
+      const pzv = (x) => fmt(x) + ' %';
+      const kurz = (name) => (((data.ebenen || []).find((e) => e.name === name) || {}).id === 'bund' ? 'Bund' : teileName(name).land || name);
+      const umfr = (n) => (n.anzahl === 1 ? 'eine neue Umfrage' : n.anzahl + ' neue Umfragen') + ', neueste vom ' + esc(dfmt(n.neueste));
+      const punkte = [];
+      const bundNeu = v.neue.find((n) => n.name === (((data.ebenen || []).find((e) => e.id === 'bund')) || {}).name);
+      if(v.bund || bundNeu){
+        const teile = [];
+        if(v.bund) teile.push('Wahltrend ' + pzv(v.bund.wert) + ' (Stand ' + esc(dfmt(v.bund.stand)) + ')'
+          + (v.bund.wertVorher != null ? ', vorher ' + pzv(v.bund.wertVorher) + (v.bund.standVorher ? ' (Stand ' + esc(dfmt(v.bund.standVorher)) + ')' : '') : ''));
+        if(bundNeu) teile.push(umfr(bundNeu));
+        punkte.push('<li><b>Bund:</b> ' + teile.join('; ') + '.</li>');
+      }
+      v.neue.filter((n) => n !== bundNeu).forEach((n) => punkte.push('<li><b>' + esc(kurz(n.name)) + ':</b> ' + umfr(n) + '.</li>'));
+      v.ergebnisse.forEach((n) => punkte.push('<li><b>' + esc(kurz(n.name)) + ':</b> amtliches Ergebnis ' + pzv(n.wert) + '.</li>'));
+      const unv = v.unveraendert.map((n) => esc(kurz(n)));
+      el.innerHTML = '<h2 class="ueberschrift" id="seit-titel">Seit der letzten Ausgabe</h2>'
+        + '<p class="seit-sub">Vergleich mit ' + esc(kwText(vorige)) + (v.vorher ? ' vom ' + esc(dfmt(v.vorher)) : '') + '</p>'
+        + (punkte.length ? '<ul>' + punkte.join('') + '</ul>' : '<p>Keine neuen Umfragen und kein neuer Wahltrend.</p>')
+        + (unv.length ? '<p><b>Unverändert:</b> ' + unv.join(', ') + '.</p>' : '')
+        + '<p class="seit-quelle">Quelle: <a href="https://dawum.de/" rel="noopener">dawum.de</a> (ODbL). „Aktualisiert“ oben nennt den Tag der wöchentlichen Ausgabe; Texte, Grafiken und dieser Vergleich beruhen auf ihr. „Datenbank-Stand“ bei den Umfragen nennt die letzte Änderung bei dawum.de, wenn die Seite die Umfragen live lädt.</p>';
+      el.hidden = false;
+    }).catch(() => {});
+  }
   // Frühere Stände im Fuß verlinken (archiv/index.json schreibt update.py).
   fetch('archiv/index.json', {cache: 'no-store'}).then((r) => r.ok ? r.json() : [])
     .then((liste) => {
+      zeigeSeitLetzter(liste);
       const el = document.getElementById('archiv');
       const kws = (liste || []).filter((k) => /^\d{4}-KW\d{2}$/.test(k)).sort().reverse().slice(0, 8);
       if(!el || !kws.length) return;

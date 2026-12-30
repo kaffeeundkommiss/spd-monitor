@@ -59,3 +59,12 @@
 .art.umfrage { color: var(--kk-akzent, #1E4FD8); border-style: dashed; background: #FFFFFF }
 .art.amtlich { color: #FFFFFF; background: #000000; border-color: #000000 }
 .art.chronik { color: #555555; border-color: #D6D6D6; background: #FFFFFF }
+
+/* Phase 5.4: Kasten „Seit der letzten Ausgabe“ (index.html, aus archiv/ berechnet) */
+.seit-letzter { padding: 16px 20px; border-left: 4px solid var(--kk-akzent, #1E4FD8); max-width: 46em }
+.seit-letzter .ueberschrift { margin: 0 0 2px }
+.seit-letzter .seit-sub { margin: 0 0 10px; font-size: 13px; color: var(--mute) }
+.seit-letzter ul { margin: 0 0 10px; padding-left: 1.2em; line-height: 1.5 }
+.seit-letzter p { margin: 0 0 8px; line-height: 1.5 }
+.seit-letzter .seit-quelle { margin: 0; font-size: 13px; color: var(--mute) }
+.seit-letzter a { color: inherit }
