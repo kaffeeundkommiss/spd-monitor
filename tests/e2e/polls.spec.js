@@ -391,6 +391,16 @@ test.describe("Leere Seite verhindern", () => {
   });
 });
 
+// Zahl der Monatsersten im Fenster (heute − tage, heute], in UTC wie die Grafik.
+// Unabhängig von der Seitenlogik gezählt: Tag für Tag, ob es der Erste eines Monats ist.
+function monatsgrenzenImFenster(tage) {
+  const jetzt = new Date();
+  const x1 = Date.UTC(jetzt.getUTCFullYear(), jetzt.getUTCMonth(), jetzt.getUTCDate());
+  let n = 0;
+  for (let i = 0; i < tage; i++) if (new Date(x1 - i * 864e5).getUTCDate() === 1) n++;
+  return n;
+}
+
 test.describe("Zeitverlauf Bund", () => {
   // Die Zeitreihe steht in data.json; die Routine holt sie wöchentlich aus der
   // vollständigen dawum-Datenbank. Der Browser lädt sie nicht selbst nach.
@@ -509,7 +519,10 @@ test.describe("Zeitverlauf Bund", () => {
     await mitVerlauf(page, { nurJung: true });
     const monate = (await page.locator("#verlauf-chart text").allTextContents())
       .filter((t) => /^(Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez)/.test(t));
-    expect(monate.length).toBeGreaterThanOrEqual(3);
+    // Wie viele Monatsgrenzen ein 90-Tage-Fenster enthält, hängt vom Kalender ab (2 oder 3).
+    // Fest „mindestens 3“ scheiterte z. B. am 30.12.2026 (Fenster 01.10.–30.12.: nur Nov und Dez).
+    expect(monate.length).toBe(monatsgrenzenImFenster(90));
+    expect(monate.length).toBeGreaterThanOrEqual(2);
   });
 
   test("zieht an jeder Monatsgrenze eine Hilfslinie", async ({ page }) => {
@@ -518,7 +531,7 @@ test.describe("Zeitverlauf Bund", () => {
     const senkrecht = await page.locator("#verlauf-chart line").evaluateAll(
       (ls) => ls.filter((l) => l.getAttribute("x1") === l.getAttribute("x2")
         && l.getAttribute("visibility") !== "hidden").length);
-    expect(senkrecht).toBeGreaterThanOrEqual(3);
+    expect(senkrecht).toBe(monatsgrenzenImFenster(90));
   });
 
   test("nennt den Zeitraum in der Unterzeile", async ({ page }) => {
